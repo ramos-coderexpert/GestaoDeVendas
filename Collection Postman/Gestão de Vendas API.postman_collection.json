@@ -311,7 +311,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n  \"nome\": \"teste 1\",\n  \"email\": \"teste1@teste.com\",\n  \"password\": \"12345678\",\n  \"role\": \"admin\",\n  \"saldo\": 3000\n}",
+									"raw": "{\n  \"nome\": \"teste 1\",\n  \"email\": \"teste1@teste.com\",\n  \"password\": \"12345678\"\n}",
 									"options": {
 										"raw": {
 											"headerFamily": "json",
@@ -348,7 +348,7 @@
 										],
 										"body": {
 											"mode": "raw",
-											"raw": "{\n  \"nome\": \"string\",\n  \"email\": \"string\",\n  \"password\": \"string\",\n  \"role\": \"string\",\n  \"saldo\": 3276.3202936937887\n}",
+											"raw": "{\n  \"nome\": \"string\",\n  \"email\": \"string\",\n  \"password\": \"string\"\n}",
 											"options": {
 												"raw": {
 													"headerFamily": "json",

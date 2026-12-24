@@ -1,4 +1,5 @@
-﻿using GestaoDeVendas.Domain.Entity;
+﻿using GestaoDeVendas.Domain.Constants;
+using GestaoDeVendas.Domain.Entity;
 using GestaoDeVendas.Domain.IRepositories;
 using GestaoDeVendas.Infrastructure.Persistance.Context;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,11 @@ namespace GestaoDeVendas.Infrastructure.Persistance.Repositories
         public Cliente ObterPorEmailPassword(string email, string passwordHash)
         {
             return _context.Clientes.FirstOrDefault(c => c.Email == email && c.Password == passwordHash && c.Ativo);
+        }
+
+        public bool ExisteAdminAtivo()
+        {
+            return _context.Clientes.Any(c => c.Role == Roles.Admin && c.Ativo);
         }
     }
 }

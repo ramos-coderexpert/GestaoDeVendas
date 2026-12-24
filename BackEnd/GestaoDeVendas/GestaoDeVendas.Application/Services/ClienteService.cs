@@ -2,6 +2,7 @@
 using GestaoDeVendas.Application.DTO.Auth;
 using GestaoDeVendas.Application.DTO.Cliente;
 using GestaoDeVendas.Application.IServices;
+using GestaoDeVendas.Domain.Constants;
 using GestaoDeVendas.Domain.Exceptions;
 using GestaoDeVendas.Domain.IRepositories;
 using GestaoDeVendas.Domain.Entity;
@@ -59,7 +60,7 @@ namespace GestaoDeVendas.Application.Services
                     throw new ClienteInvalidoException($"Login não encontrado com email: {loginRequest.email}");
                 }
 
-                var token = _authService.GenerateJwtToken(cliente.Email, cliente.Role);
+                var token = _authService.GenerateJwtToken(cliente.Id, cliente.Email, cliente.Role);
 
                 _logger.LogInformation("Login realizado com sucesso para o email: {Email}, Role: {Role}", cliente.Email, cliente.Role);
 
@@ -159,8 +160,8 @@ namespace GestaoDeVendas.Application.Services
                     clienteRequest.nome,
                     clienteRequest.email,
                     passwordHash,
-                    clienteRequest.role,
-                    clienteRequest.saldo
+                    Roles.User,
+                    0m
                 );
 
                 _clienteRepository.Add(cliente);

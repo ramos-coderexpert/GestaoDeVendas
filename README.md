@@ -48,7 +48,11 @@ Apenas necessário se quiser rodar localmente fora do Docker:
 - abra um prompt de comando dentro da raiz do projeto (no mesmo diretório onde você encontra o arquivo de solution "GestaoDeVendas.sln")
 - rode o seguinte comando: `docker build -t gestao-vendas-api .`
 
-### **Passo 3: Subir os Containers**
+### **Passo 3: Definir o primeiro admin**
+
+- no mesmo diretório, copie o arquivo `.env.example` para `.env` e preencha `ADMIN_EMAIL` e `ADMIN_SENHA` (mínimo de 6 caracteres)
+
+### **Passo 4: Subir os Containers**
 
 - no mesmo prompt, rode o comando: `docker-compose up -d`
 
@@ -63,8 +67,8 @@ Lembre-se:
 
 ## 🔧 Como Começar
 
-- tente primeiro criar um cliente para si, guarde o email e a senha.
-- faça o login através do endpoint /Clientes/login
+- use o email e a senha do admin que você definiu. O cadastro público cria apenas clientes com papel `user` e saldo zero; o admin altera os dois depois, pelo PUT de `/api/Cliente`.
+- faça o login através do endpoint `/api/Cliente/login`
 - copie o token JWT e utilize no authorizer confirme as instruções
 
 
@@ -84,7 +88,11 @@ Lembre-se:
   - `dotnet ef database update --project GestaoDeVendas.Infrastructure`
   - Se o comando acima retornar um erro, tente o seguinte, dentro do Package Manager Console: `Update-Database`
 
-5. Rodar
+5. Definir o primeiro admin, no PowerShell
+  - `$env:AdminInicial__Email="seu-email"`
+  - `$env:AdminInicial__Senha="sua-senha"`
+
+6. Rodar
   - `dotnet run --launch-profile "https" `
 
 

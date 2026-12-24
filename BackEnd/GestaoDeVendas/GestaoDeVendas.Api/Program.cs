@@ -1,5 +1,6 @@
 ﻿using GestaoDeVendas.Api.Middlewares;
 using GestaoDeVendas.Application;
+using GestaoDeVendas.Application.IServices;
 using GestaoDeVendas.Infrastructure;
 using GestaoDeVendas.Infrastructure.Persistance.Context;
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +80,9 @@ using (var scope = app.Services.CreateScope())
         Console.WriteLine($"Erro ao aplicar migrations: {ex.Message}");
         throw;
     }
+
+    scope.ServiceProvider.GetRequiredService<IAdminInicialService>()
+        .CriarSeNaoExistir(configuration["AdminInicial:Email"], configuration["AdminInicial:Senha"]);
 }
 
 // Configure the HTTP request pipeline.

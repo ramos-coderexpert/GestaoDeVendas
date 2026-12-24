@@ -1,9 +1,11 @@
 ﻿using GestaoDeVendas.Application.DTO.Auth;
 using GestaoDeVendas.Application.DTO.Cliente;
 using GestaoDeVendas.Application.IServices;
+using GestaoDeVendas.Domain.Constants;
 using GestaoDeVendas.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace GestaoDeVendas.Api.Controllers
 {
@@ -59,6 +61,9 @@ namespace GestaoDeVendas.Api.Controllers
         [Authorize(Roles = "admin, user")]
         public IActionResult ObterPorId(Guid id)
         {
+            if (!User.IsInRole(Roles.Admin) && User.FindFirstValue(ClaimTypes.NameIdentifier) != id.ToString())
+                return Forbid();
+
             var cliente = _clienteService.ObterPorId(id);
             return Ok(cliente);
         }

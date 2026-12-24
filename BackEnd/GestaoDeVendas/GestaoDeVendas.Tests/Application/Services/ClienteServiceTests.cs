@@ -3,6 +3,7 @@ using FluentValidation.Results;
 using GestaoDeVendas.Application.DTO.Auth;
 using GestaoDeVendas.Application.DTO.Cliente;
 using GestaoDeVendas.Application.Services;
+using GestaoDeVendas.Domain.Constants;
 using GestaoDeVendas.Domain.Entity;
 using GestaoDeVendas.Domain.Exceptions;
 using GestaoDeVendas.Domain.IRepositories;
@@ -59,7 +60,7 @@ namespace GestaoDeVendas.Tests.Application.Services
             _clienteRepositoryMock.Setup(r => r.ObterPorEmailPassword(loginRequest.email, passwordHash))
                 .Returns(cliente);
 
-            _authServiceMock.Setup(a => a.GenerateJwtToken(cliente.Email, cliente.Role))
+            _authServiceMock.Setup(a => a.GenerateJwtToken(cliente.Id, cliente.Email, cliente.Role))
                 .Returns(token);
 
             // Act
@@ -71,7 +72,7 @@ namespace GestaoDeVendas.Tests.Application.Services
             Assert.Equal(cliente.Email, result.email);
             Assert.Equal(cliente.Role, result.role);
             _authServiceMock.Verify(a => a.ComputeSha256Hash(loginRequest.password), Times.Once);
-            _authServiceMock.Verify(a => a.GenerateJwtToken(cliente.Email, cliente.Role), Times.Once);
+            _authServiceMock.Verify(a => a.GenerateJwtToken(cliente.Id, cliente.Email, cliente.Role), Times.Once);
         }
 
         [Fact]
@@ -296,7 +297,7 @@ namespace GestaoDeVendas.Tests.Application.Services
         public void AddCliente_ShouldCreateClienteSuccessfully()
         {
             // Arrange
-            var clienteRequest = new AddClienteRequest("Novo Cliente", "novo@email.com", "password123", "User", 1000m);
+            var clienteRequest = new AddClienteRequest("Novo Cliente", "novo@email.com", "password123");
             var passwordHash = "hashedPassword123";
 
             _addClienteValidatorMock.Setup(v => v.Validate(clienteRequest))
@@ -317,8 +318,8 @@ namespace GestaoDeVendas.Tests.Application.Services
                 c.Nome == clienteRequest.nome &&
                 c.Email == clienteRequest.email &&
                 c.Password == passwordHash &&
-                c.Role == clienteRequest.role &&
-                c.Saldo == clienteRequest.saldo
+                c.Role == Roles.User &&
+                c.Saldo == 0m
             )), Times.Once);
             _clienteRepositoryMock.Verify(r => r.SaveChanges(), Times.Once);
             _authServiceMock.Verify(a => a.ComputeSha256Hash(clienteRequest.password), Times.Once);
@@ -328,12 +329,11 @@ namespace GestaoDeVendas.Tests.Application.Services
         public void AddCliente_ShouldThrowClienteInvalidoException_WhenValidationFails()
         {
             // Arrange
-            var clienteRequest = new AddClienteRequest("", "invalid-email", "", "InvalidRole", -100m);
+            var clienteRequest = new AddClienteRequest("", "invalid-email", "");
             var validationFailures = new List<ValidationFailure>
             {
                 new ValidationFailure("nome", "Nome é obrigatório"),
-                new ValidationFailure("email", "Email inválido"),
-                new ValidationFailure("saldo", "Saldo não pode ser negativo")
+                new ValidationFailure("email", "Email inválido")
             };
 
             _addClienteValidatorMock.Setup(v => v.Validate(clienteRequest))
@@ -348,7 +348,7 @@ namespace GestaoDeVendas.Tests.Application.Services
         public void AddCliente_ShouldThrowClienteException_WhenRepositoryThrowsException()
         {
             // Arrange
-            var clienteRequest = new AddClienteRequest("Cliente Erro", "erro@email.com", "password", "User", 100m);
+            var clienteRequest = new AddClienteRequest("Cliente Erro", "erro@email.com", "password");
 
             _addClienteValidatorMock.Setup(v => v.Validate(clienteRequest))
                 .Returns(new ValidationResult());
@@ -367,7 +367,7 @@ namespace GestaoDeVendas.Tests.Application.Services
             // Arrange
             var plainPassword = "mySecretPassword";
             var hashedPassword = "hashed_mySecretPassword";
-            var clienteRequest = new AddClienteRequest("Test User", "test@email.com", plainPassword, "User", 500m);
+            var clienteRequest = new AddClienteRequest("Test User", "test@email.com", plainPassword);
 
             _addClienteValidatorMock.Setup(v => v.Validate(clienteRequest))
                 .Returns(new ValidationResult());

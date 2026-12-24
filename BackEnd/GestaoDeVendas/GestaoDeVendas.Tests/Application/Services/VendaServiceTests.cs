@@ -6,6 +6,7 @@ using GestaoDeVendas.Application.Services;
 using GestaoDeVendas.Domain.Entity;
 using GestaoDeVendas.Domain.Exceptions;
 using GestaoDeVendas.Domain.IRepositories;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 
@@ -37,7 +38,8 @@ namespace GestaoDeVendas.Tests.Application.Services
             _vendaService = new VendaService(
                 _unitOfWorkMock.Object,
                 _addVendaValidatorMock.Object,
-                _updateVendaValidatorMock.Object);
+                _updateVendaValidatorMock.Object,
+                NullLogger<VendaService>.Instance);
         }
 
         #region ObterTodosAsync Tests

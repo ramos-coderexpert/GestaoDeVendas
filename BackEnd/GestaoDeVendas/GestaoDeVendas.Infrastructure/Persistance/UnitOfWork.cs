@@ -1,9 +1,8 @@
-﻿using GestaoDeVendas.Application.IServices;
-using GestaoDeVendas.Domain.IRepositories;
+﻿using GestaoDeVendas.Domain.IRepositories;
 using GestaoDeVendas.Infrastructure.Persistance.Context;
 using GestaoDeVendas.Infrastructure.Persistance.Repositories;
 
-namespace GestaoDeVendas.Application.Services
+namespace GestaoDeVendas.Infrastructure.Persistance
 {
     public class UnitOfWork : IUnitOfWork
     {

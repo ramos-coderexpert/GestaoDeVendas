@@ -20,7 +20,6 @@ namespace GestaoDeVendas.Application
 
         private static IServiceCollection AddServices(this IServiceCollection services)
         {
-            services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IClienteService, ClienteService>();
             services.AddScoped<IAdminInicialService, AdminInicialService>();
             services.AddScoped<IProdutoService, ProdutoService>();

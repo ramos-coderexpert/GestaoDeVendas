@@ -1,12 +1,11 @@
-﻿using GestaoDeVendas.Application.IServices;
-using GestaoDeVendas.Application.Services;
-using GestaoDeVendas.Domain.Entity;
+﻿using GestaoDeVendas.Domain.Entity;
 using GestaoDeVendas.Domain.IRepositories;
+using GestaoDeVendas.Infrastructure.Persistance;
 using GestaoDeVendas.Infrastructure.Persistance.Context;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
-namespace GestaoDeVendas.Tests.Application.Services
+namespace GestaoDeVendas.Tests.Infrastructure.Persistance
 {
     public class UnitOfWorkTests : IDisposable
     {

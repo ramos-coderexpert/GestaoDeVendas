@@ -3,6 +3,7 @@ using GestaoDeVendas.Application.DTO.Venda;
 using GestaoDeVendas.Application.IServices;
 using GestaoDeVendas.Domain.Exceptions;
 using GestaoDeVendas.Domain.Entity;
+using GestaoDeVendas.Domain.IRepositories;
 using Microsoft.Extensions.Logging;
 
 namespace GestaoDeVendas.Application.Services

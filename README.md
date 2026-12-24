@@ -1,5 +1,7 @@
 # Gestão de Vendas API
 
+[![CI](https://github.com/ramos-coderexpert/GestaoDeVendas/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ramos-coderexpert/GestaoDeVendas/actions/workflows/ci.yml)
+
 API REST para gerenciamento de vendas, clientes e produtos desenvolvida em .NET 8 com autenticação JWT.
 
 ## 🚀 Tecnologias

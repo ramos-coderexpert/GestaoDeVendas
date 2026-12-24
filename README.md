@@ -2,99 +2,113 @@
 
 [![CI](https://github.com/ramos-coderexpert/GestaoDeVendas/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ramos-coderexpert/GestaoDeVendas/actions/workflows/ci.yml)
 
-API REST para gerenciamento de vendas, clientes e produtos desenvolvida em .NET 8 com autenticação JWT.
+API REST para controlar clientes, produtos e vendas. Antes de registrar uma venda, ela confere se o cliente tem saldo e se há estoque. Se algo faltar, a venda é recusada e nada é alterado.
 
-## 🚀 Tecnologias
+Projeto pessoal em .NET 8, com SQL Server, autenticação JWT e mais de 550 testes automatizados, executados a cada mudança no código.
 
-- **.NET 8**
-- **Entity Framework Core 8**
-- **SQL Server 2022**
-- **Docker & Docker Compose**
-- **JWT Authentication**
-- **Swagger/OpenAPI**
-- **FluentValidation**
+## O que o sistema faz
 
----
+- **Vendas consistentes:** a venda, o desconto do saldo e a baixa do estoque são gravados juntos, em uma única transação.
+- **Correção de vendas:** ao alterar uma venda, a API cobra ou devolve só a diferença de valor e ajusta o estoque.
+- **Acesso por perfil:** o cliente consulta apenas o próprio cadastro. O administrador gerencia clientes, produtos e vendas.
+- **Cadastro protegido:** todo cadastro público nasce como `user` e com saldo zero. Só um administrador altera esses dados.
+- **Histórico preservado:** clientes e produtos são desativados, não apagados.
 
-## 📋 Pré-requisitos
+## Tecnologias
 
-Para rodar este projeto, você precisa ter instalado:
+| Área | Ferramentas |
+|---|---|
+| API | .NET 8, ASP.NET Core, Swagger |
+| Dados | Entity Framework Core 8, SQL Server 2022 |
+| Segurança e validação | JWT, FluentValidation |
+| Testes | xUnit, Moq, FluentAssertions |
+| Entrega | Docker, Docker Compose, GitHub Actions |
 
-### **1. Docker Desktop**
-- **Download:** https://www.docker.com/products/docker-desktop
-- **⚠️ IMPORTANTE:** Certifique-se de que o Docker está configurado para usar **Linux Containers**
+## Como o código está organizado
 
-#### Como verificar/configurar Linux Containers:
-1. Clique com botão direito no ícone do Docker na bandeja do sistema
-2. Se aparecer **"Switch to Linux containers..."**, clique nele
-3. Aguarde o Docker reiniciar
+O código fica em `BackEnd/GestaoDeVendas`, dividido em camadas:
 
-### **2. Git**
-- **Download:** https://git-scm.com/downloads
+| Projeto | Responsabilidade |
+|---|---|
+| `GestaoDeVendas.Api` | Rotas, autorização e tratamento central de erros |
+| `GestaoDeVendas.Application` | Casos de uso, validações e Unit of Work |
+| `GestaoDeVendas.Domain` | Entidades, regras de saldo e estoque, exceções e contratos |
+| `GestaoDeVendas.Infrastructure` | EF Core, repositórios, migrations e geração do JWT |
+| `GestaoDeVendas.Tests` | Testes de domínio, serviços, validadores e controller |
 
-### **3. (Opcional) .NET 8 SDK**
-Apenas necessário se quiser rodar localmente fora do Docker:
-- **Download:** https://dotnet.microsoft.com/download/dotnet/8.0
+## Como rodar com Docker
 
----
+Você precisa do [Git](https://git-scm.com/downloads) e do [Docker Desktop](https://www.docker.com/products/docker-desktop), usando Linux Containers.
 
-## 🔧 Como Rodar o Projeto
-### **Passo 1: Clonar o Repositório**
+```bash
+git clone https://github.com/ramos-coderexpert/GestaoDeVendas.git
+cd GestaoDeVendas/BackEnd/GestaoDeVendas
+cp .env.example .env
+```
 
-- abra um prompt de comando dentro do diretório C:
-- digite o seguinte comando: `git clone https://github.com/ramos-coderexpert/GestaoDeVendas.git` e pressione enter
+Abra o `.env` e defina `ADMIN_EMAIL` e `ADMIN_SENHA` (mínimo de 6 caracteres). Eles criam o primeiro administrador. Depois:
 
-### **Passo 2: Build da Imagem Docker**
-- abra um prompt de comando dentro da raiz do projeto (no mesmo diretório onde você encontra o arquivo de solution "GestaoDeVendas.sln")
-- rode o seguinte comando: `docker build -t gestao-vendas-api .`
+```bash
+docker build -t gestao-vendas-api .
+docker compose up -d
+```
 
-### **Passo 3: Definir o primeiro admin**
+A API abre em **http://localhost:5000/swagger**. O banco e as tabelas são criados automaticamente.
 
-- no mesmo diretório, copie o arquivo `.env.example` para `.env` e preencha `ADMIN_EMAIL` e `ADMIN_SENHA` (mínimo de 6 caracteres)
+### Primeiro acesso
 
-### **Passo 4: Subir os Containers**
+1. Faça login em `POST /api/Cliente/login` com o e-mail e a senha do `.env`.
+2. Copie o token da resposta, clique em **Authorize** no Swagger e informe `Bearer SEU_TOKEN`. Ele vale por 5 minutos.
+3. Cadastre um cliente e um produto, defina o saldo do cliente em `PUT /api/Cliente` e registre uma venda.
 
-- no mesmo prompt, rode o comando: `docker-compose up -d`
+Se preferir o Postman, importe a [collection](Collection%20Postman) e preencha `baseUrl` com `http://localhost:5000`.
 
+## Principais rotas
 
-Pronto! A API estará disponível em: http://localhost:5000/swagger
+| Rota | O que faz | Quem acessa |
+|---|---|---|
+| `POST /api/Cliente` | Cadastra um cliente | Público |
+| `POST /api/Cliente/login` | Gera o token de acesso | Público |
+| `GET /api/Cliente/{id}` | Consulta um cliente | O próprio cliente ou admin |
+| `PUT /api/Cliente` | Altera nome, perfil e saldo | Admin |
+| `GET /api/Produto/{id}` | Consulta um produto | Usuário autenticado |
+| `POST /api/Produto` | Cadastra um produto | Usuário autenticado |
+| `POST /api/Venda` | Registra uma venda | Admin |
+| `PUT /api/Venda` | Corrige uma venda | Admin |
 
+A lista completa está no Swagger.
 
-Lembre-se:
+## Testes
 
-- O link para acesso no Browser é http://localhost:5000/swagger (http -> sem o 's')
+Com o [SDK do .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0), na pasta `BackEnd/GestaoDeVendas`:
 
+```bash
+dotnet test
+```
 
-## 🔧 Como Começar
+Os testes não precisam de banco de dados nem de Docker.
 
-- use o email e a senha do admin que você definiu. O cadastro público cria apenas clientes com papel `user` e saldo zero; o admin altera os dois depois, pelo PUT de `/api/Cliente`.
-- faça o login através do endpoint `/api/Cliente/login`
-- copie o token JWT e utilize no authorizer confirme as instruções
+<details>
+<summary><strong>Rodar sem Docker</strong></summary>
 
+Você precisa do SDK do .NET 8 e de um SQL Server local. Ajuste a `DefaultConnection` em `GestaoDeVendas.Api/appsettings.json`, se necessário. Depois, no PowerShell, na pasta `BackEnd/GestaoDeVendas`:
 
-## Se preferir rodar o projeto Sem Docker:
+```powershell
+$env:AdminInicial__Email = "seu-email"
+$env:AdminInicial__Senha = "sua-senha"
+dotnet run --project GestaoDeVendas.Api --launch-profile http
+```
 
-1. Clonar
-  - `git clone https://github.com/testeCmCapital/TesteLucasRamos.git`
-  - `cd GestaoDeVendas/BackEnd/GestaoDeVendas`
+A API abre em http://localhost:5168/swagger.
 
-2. Ajustar appsettings.json (connection string) -> (tente utilizar o banco de dados localmente)
+</details>
 
-3. Restaurar dependências
-  - `dotnet restore`
+## Próximos passos
 
-4. Criar banco de dados
-  - `cd GestaoDeVendas.Api`
-  - `dotnet ef database update --project GestaoDeVendas.Infrastructure`
-  - Se o comando acima retornar um erro, tente o seguinte, dentro do Package Manager Console: `Update-Database`
+- Trocar o SHA-256 das senhas por um hash próprio para senhas, com salt.
+- Mover a chave JWT e a senha do banco para fora do repositório.
+- Impedir e-mails duplicados e registrar vendas pelo id do cliente, em vez do nome.
 
-5. Definir o primeiro admin, no PowerShell
-  - `$env:AdminInicial__Email="seu-email"`
-  - `$env:AdminInicial__Senha="sua-senha"`
+## Autor
 
-6. Rodar
-  - `dotnet run --launch-profile "https" `
-
-
-
-
+Lucas Ramos · [LinkedIn](https://www.linkedin.com/in/lucas-ramos-dotnet-developer) · [GitHub](https://github.com/ramos-coderexpert)

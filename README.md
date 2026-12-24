@@ -46,7 +46,16 @@ cd GestaoDeVendas/BackEnd/GestaoDeVendas
 cp .env.example .env
 ```
 
-Abra o `.env` e defina `ADMIN_EMAIL` e `ADMIN_SENHA` (mínimo de 6 caracteres). Eles criam o primeiro administrador. Depois:
+Abra o `.env` e preencha os quatro valores. Eles ficam só na sua máquina:
+
+| Variável | O que é |
+|---|---|
+| `DB_PASSWORD` | Senha do SQL Server: pelo menos 8 caracteres, com maiúsculas, minúsculas e números |
+| `JWT_KEY` | Chave que assina os tokens: pelo menos 32 caracteres aleatórios |
+| `ADMIN_EMAIL` | E-mail do primeiro administrador |
+| `ADMIN_SENHA` | Senha do primeiro administrador: pelo menos 6 caracteres |
+
+Depois:
 
 ```bash
 docker build -t gestao-vendas-api .
@@ -94,19 +103,19 @@ Os testes não precisam de banco de dados nem de Docker.
 Você precisa do SDK do .NET 8 e de um SQL Server local. Ajuste a `DefaultConnection` em `GestaoDeVendas.Api/appsettings.json`, se necessário. Depois, no PowerShell, na pasta `BackEnd/GestaoDeVendas`:
 
 ```powershell
+dotnet user-secrets set "Jwt:Key" "sua-chave-com-32-ou-mais-caracteres" --project GestaoDeVendas.Api
 $env:AdminInicial__Email = "seu-email"
 $env:AdminInicial__Senha = "sua-senha"
 dotnet run --project GestaoDeVendas.Api --launch-profile http
 ```
 
-A API abre em http://localhost:5168/swagger.
+A API abre em http://localhost:5168/swagger. A chave fica salva fora da pasta do projeto, então o primeiro comando só é necessário uma vez.
 
 </details>
 
 ## Próximos passos
 
 - Trocar o SHA-256 das senhas por um hash próprio para senhas, com salt.
-- Mover a chave JWT e a senha do banco para fora do repositório.
 - Impedir e-mails duplicados e registrar vendas pelo id do cliente, em vez do nome.
 
 ## Autor

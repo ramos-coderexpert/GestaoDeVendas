@@ -7,14 +7,14 @@ services:
     container_name: gestao-vendas-sqlserver
     environment:
       - ACCEPT_EULA=Y
-      - SA_PASSWORD=password@123
+      - SA_PASSWORD=${DB_PASSWORD:?defina DB_PASSWORD no arquivo .env}
       - MSSQL_PID=Developer
     ports:
       - "1433:1433"
     networks:
       - gestao-vendas-network
     healthcheck:
-      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P password@123 -Q "SELECT 1" -C || exit 1
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$SA_PASSWORD" -Q "SELECT 1" -C || exit 1
       interval: 10s
       timeout: 3s
       retries: 10
@@ -26,10 +26,10 @@ services:
     container_name: gestao-vendas-api
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=GestaoVendasDB;User Id=sa;Password=password@123;TrustServerCertificate=True;
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=GestaoVendasDB;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True;
       - Jwt__Issuer=GestaoDeVendas
       - Jwt__Audience=GestaoDeVendas
-      - Jwt__Key=pneumo#ultramicroscopicos@silico#vulcano$cociotico
+      - Jwt__Key=${JWT_KEY:?defina JWT_KEY no arquivo .env}
       - Jwt__ExpirationTimeInMinutes=5
       - AdminInicial__Email=${ADMIN_EMAIL:-}
       - AdminInicial__Senha=${ADMIN_SENHA:-}

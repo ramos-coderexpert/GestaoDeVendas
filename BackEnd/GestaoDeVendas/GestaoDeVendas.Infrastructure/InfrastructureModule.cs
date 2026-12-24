@@ -15,6 +15,9 @@ namespace GestaoDeVendas.Infrastructure
 {
     public static class InfrastructureModule
     {
+        // O HMAC-SHA256 exige uma chave de pelo menos 256 bits.
+        private const int TamanhoMinimoJwtKeyEmBytes = 32;
+
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             services
@@ -45,6 +48,8 @@ namespace GestaoDeVendas.Infrastructure
 
         private static IServiceCollection AddAuthentication(this IServiceCollection services, IConfiguration configuration)
         {
+            var jwtKey = ObterJwtKey(configuration);
+
             services
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -59,13 +64,24 @@ namespace GestaoDeVendas.Infrastructure
 
                         ValidIssuer = configuration["Jwt:Issuer"],
                         ValidAudience = configuration["Jwt:Audience"],
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]))
+                        IssuerSigningKey = new SymmetricSecurityKey(jwtKey)
                     };
                 });
 
             services.AddScoped<IAuthService, AuthService>();
 
             return services;
+        }
+
+        private static byte[] ObterJwtKey(IConfiguration configuration)
+        {
+            var jwtKey = Encoding.UTF8.GetBytes(configuration["Jwt:Key"] ?? string.Empty);
+
+            if (jwtKey.Length < TamanhoMinimoJwtKeyEmBytes)
+                throw new InvalidOperationException(
+                    $"Configure Jwt:Key com pelo menos {TamanhoMinimoJwtKeyEmBytes} caracteres. Com Docker, use JWT_KEY no arquivo .env; sem Docker, use dotnet user-secrets.");
+
+            return jwtKey;
         }
     }
 }

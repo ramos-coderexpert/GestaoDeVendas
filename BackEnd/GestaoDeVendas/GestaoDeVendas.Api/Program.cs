@@ -1,4 +1,5 @@
-﻿using GestaoDeVendas.Api.Middlewares;
+﻿using FluentValidation.AspNetCore;
+using GestaoDeVendas.Api.Middlewares;
 using GestaoDeVendas.Application;
 using GestaoDeVendas.Application.IServices;
 using GestaoDeVendas.Infrastructure;
@@ -17,6 +18,7 @@ builder.Services
     .AddApplication();
 
 builder.Services.AddControllers();
+builder.Services.AddFluentValidationAutoValidation();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>

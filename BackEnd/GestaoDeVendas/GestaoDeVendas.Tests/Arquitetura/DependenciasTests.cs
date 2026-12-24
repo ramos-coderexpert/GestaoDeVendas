@@ -21,6 +21,16 @@ namespace GestaoDeVendas.Tests.Arquitetura
         public void Infrastructure_DeveDependerApenasDoDomain() =>
             CamadasReferenciadas(typeof(InfrastructureModule).Assembly).Should().Equal("GestaoDeVendas.Domain");
 
+        [Fact]
+        public void DomainEApplication_NaoDevemDependerDoAspNetCore()
+        {
+            var referencias = new[] { typeof(Cliente).Assembly, typeof(ApplicationModule).Assembly }
+                .SelectMany(a => a.GetReferencedAssemblies())
+                .Select(a => a.Name);
+
+            referencias.Should().NotContain(nome => nome!.Contains("AspNetCore"));
+        }
+
         private static IEnumerable<string> CamadasReferenciadas(Assembly assembly) =>
             assembly.GetReferencedAssemblies()
                 .Select(a => a.Name!)

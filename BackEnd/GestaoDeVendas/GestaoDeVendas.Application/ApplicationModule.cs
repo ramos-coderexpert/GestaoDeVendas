@@ -1,5 +1,4 @@
 ﻿using FluentValidation;
-using FluentValidation.AspNetCore;
 using GestaoDeVendas.Application.IServices;
 using GestaoDeVendas.Application.Services;
 using GestaoDeVendas.Application.Validators.Cliente;
@@ -12,7 +11,6 @@ namespace GestaoDeVendas.Application
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddServices()
-                    .AddFluentValidationAutoValidation()
                     .AddValidatorsFromAssemblyContaining<AddClienteRequestValidator>();
 
             return services;

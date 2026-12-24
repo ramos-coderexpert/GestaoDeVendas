@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\GestaoDeVendas.Domain\GestaoDeVendas.Domain.csproj" />
-    <ProjectReference Include="..\GestaoDeVendas.Infrastructure\GestaoDeVendas.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

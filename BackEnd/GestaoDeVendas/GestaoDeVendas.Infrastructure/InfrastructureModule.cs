@@ -1,6 +1,7 @@
 ﻿using GestaoDeVendas.Domain.IRepositories;
 using GestaoDeVendas.Domain.Services;
 using GestaoDeVendas.Infrastructure.Auth;
+using GestaoDeVendas.Infrastructure.Persistance;
 using GestaoDeVendas.Infrastructure.Persistance.Context;
 using GestaoDeVendas.Infrastructure.Persistance.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -42,6 +43,7 @@ namespace GestaoDeVendas.Infrastructure
             services.AddScoped<IClienteRepository, ClienteRepository>();
             services.AddScoped<IProdutoRepository, ProdutoRepository>();
             services.AddScoped<IVendaRepository, VendaRepository>();
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             return services;
         }

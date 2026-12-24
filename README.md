@@ -26,15 +26,15 @@ Projeto pessoal em .NET 8, com SQL Server, autenticação JWT e mais de 550 test
 
 ## Como o código está organizado
 
-O código fica em `BackEnd/GestaoDeVendas`, dividido em camadas:
+O código fica em `BackEnd/GestaoDeVendas` e segue a Clean Architecture: as dependências apontam para o domínio, que não conhece o banco nem a API.
 
 | Projeto | Responsabilidade |
 |---|---|
 | `GestaoDeVendas.Api` | Rotas, autorização e tratamento central de erros |
-| `GestaoDeVendas.Application` | Casos de uso, validações e Unit of Work |
+| `GestaoDeVendas.Application` | Casos de uso e validações |
 | `GestaoDeVendas.Domain` | Entidades, regras de saldo e estoque, exceções e contratos |
-| `GestaoDeVendas.Infrastructure` | EF Core, repositórios, migrations e geração do JWT |
-| `GestaoDeVendas.Tests` | Testes de domínio, serviços, validadores e controller |
+| `GestaoDeVendas.Infrastructure` | EF Core, repositórios, Unit of Work, migrations e geração do JWT |
+| `GestaoDeVendas.Tests` | Testes de domínio, serviços, validadores, controller e dependências entre camadas |
 
 ## Como rodar com Docker
 

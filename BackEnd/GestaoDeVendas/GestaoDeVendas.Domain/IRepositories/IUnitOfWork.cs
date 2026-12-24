@@ -1,6 +1,4 @@
-﻿using GestaoDeVendas.Domain.IRepositories;
-
-namespace GestaoDeVendas.Application.IServices
+﻿namespace GestaoDeVendas.Domain.IRepositories
 {
     public interface IUnitOfWork : IDisposable
     {

@@ -5,6 +5,7 @@ using GestaoDeVendas.Application.Services;
 using GestaoDeVendas.Domain.Entity;
 using GestaoDeVendas.Domain.Exceptions;
 using GestaoDeVendas.Domain.IRepositories;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 
@@ -26,7 +27,8 @@ namespace GestaoDeVendas.Tests.Application.Services
             _produtoService = new ProdutoService(
                 _produtoRepositoryMock.Object,
                 _addProdutoValidatorMock.Object,
-                _updateProdutoValidatorMock.Object);
+                _updateProdutoValidatorMock.Object,
+                NullLogger<ProdutoService>.Instance);
         }
 
         #region ObterTodosAsync Tests
@@ -238,7 +240,7 @@ namespace GestaoDeVendas.Tests.Application.Services
                 .Returns(new ValidationResult(validationFailures));
 
             // Act & Assert
-            var exception = Assert.Throws<ProdutoException>(() => _produtoService.AddProduto(produtoRequest));
+            var exception = Assert.Throws<ProdutoInvalidoException>(() => _produtoService.AddProduto(produtoRequest));
             Assert.Contains("Nome é obrigatório", exception.Message);
         }
 
@@ -348,7 +350,7 @@ namespace GestaoDeVendas.Tests.Application.Services
                 .Returns(new ValidationResult(validationFailures));
 
             // Act & Assert
-            var exception = Assert.Throws<ProdutoException>(() => _produtoService.UpdateProduto(produtoId, updateRequest));
+            var exception = Assert.Throws<ProdutoInvalidoException>(() => _produtoService.UpdateProduto(produtoId, updateRequest));
             Assert.Contains("Nome é obrigatório", exception.Message);
         }
 
@@ -473,7 +475,7 @@ namespace GestaoDeVendas.Tests.Application.Services
                 .Returns((Produto)null!);
 
             // Act & Assert
-            var exception = Assert.Throws<ProdutoException>(() => _produtoService.DeleteProduto(produtoId));
+            var exception = Assert.Throws<ProdutoNaoEncontradoException>(() => _produtoService.DeleteProduto(produtoId));
             Assert.Contains("Produto não encontrado com o Id:", exception.Message);
             Assert.Contains(produtoId.ToString(), exception.Message);
         }

@@ -7,6 +7,7 @@ using GestaoDeVendas.Domain.Entity;
 using GestaoDeVendas.Domain.Exceptions;
 using GestaoDeVendas.Domain.IRepositories;
 using GestaoDeVendas.Domain.Services;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
 
@@ -34,7 +35,8 @@ namespace GestaoDeVendas.Tests.Application.Services
                 _authServiceMock.Object,
                 _loginValidatorMock.Object,
                 _addClienteValidatorMock.Object,
-                _updateClienteValidatorMock.Object);
+                _updateClienteValidatorMock.Object,
+                NullLogger<ClienteService>.Instance);
         }
 
         #region Login Tests
@@ -107,7 +109,7 @@ namespace GestaoDeVendas.Tests.Application.Services
                 .Returns((Cliente)null!);
 
             // Act & Assert
-            var exception = Assert.Throws<ClienteException>(() => _clienteService.Login(loginRequest));
+            var exception = Assert.Throws<ClienteInvalidoException>(() => _clienteService.Login(loginRequest));
             Assert.Contains("Login não encontrado com email: notfound@email.com", exception.Message);
         }
 

@@ -36,7 +36,7 @@ namespace GestaoDeVendas.Infrastructure.Auth
             }
         }
 
-        public string GenerateJwtToken(string email, string role)
+        public string GenerateJwtToken(Guid id, string email, string role)
         {
             var issuer = _configuration["Jwt:Issuer"];
             var audience = _configuration["Jwt:Audience"];
@@ -48,6 +48,7 @@ namespace GestaoDeVendas.Infrastructure.Auth
 
             var claims = new List<Claim>
             {
+                new Claim(ClaimTypes.NameIdentifier, id.ToString()),
                 new Claim("userName", email),
                 new Claim(ClaimTypes.Role, role)
             };

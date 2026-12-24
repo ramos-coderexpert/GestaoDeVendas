@@ -9,5 +9,6 @@ namespace GestaoDeVendas.Domain.IRepositories
         Cliente ObterPorId(Guid id);
         Cliente ObterPorNome(string nome);
         Cliente ObterPorEmailPassword(string email, string passwordHash);
+        bool ExisteAdminAtivo();
     }
 }

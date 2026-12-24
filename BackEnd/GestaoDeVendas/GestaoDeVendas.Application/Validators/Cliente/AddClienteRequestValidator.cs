@@ -24,16 +24,6 @@ namespace GestaoDeVendas.Application.Validators.Cliente
                 .WithMessage("A senha é obrigatória")
                 .MinimumLength(6)
                 .WithMessage("A senha deve ter no mínimo 6 caracteres");
-
-            RuleFor(c => c.role)
-                .NotEmpty()
-                .WithMessage("O papel é obrigatório")
-                .Must(role => role != null && (role.ToLower() == "admin" || role.ToLower() == "user"))
-                .WithMessage("O papel deve ser 'admin' ou 'user'");
-
-            RuleFor(c => c.saldo)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("O saldo não pode ser negativo");
         }
     }
 }

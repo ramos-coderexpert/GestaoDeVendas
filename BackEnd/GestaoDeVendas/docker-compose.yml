@@ -31,6 +31,8 @@ services:
       - Jwt__Audience=GestaoDeVendas
       - Jwt__Key=pneumo#ultramicroscopicos@silico#vulcano$cociotico
       - Jwt__ExpirationTimeInMinutes=5
+      - AdminInicial__Email=${ADMIN_EMAIL:-}
+      - AdminInicial__Senha=${ADMIN_SENHA:-}
     ports:
       - "5000:8080"
     depends_on:

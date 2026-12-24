@@ -22,6 +22,7 @@ namespace GestaoDeVendas.Application
         {
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IClienteService, ClienteService>();
+            services.AddScoped<IAdminInicialService, AdminInicialService>();
             services.AddScoped<IProdutoService, ProdutoService>();
             services.AddScoped<IVendaService, VendaService>();
 
